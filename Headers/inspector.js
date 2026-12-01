@@ -72,6 +72,33 @@ const responseDetails = document.querySelector("#response-details");
 const responseHeaders = document.querySelector("#response-headers");
 const responseHeadersNote = document.querySelector("#response-headers-note");
 const responseHeadersText = document.querySelector("#response-headers-text");
+const copyHeadersButton = document.querySelector("#copy-headers");
+const copyHeadersStatus = document.querySelector("#copy-headers-status");
+let headerText = "";
+let headerRevision = 0;
+
+function showHeaderText(text) {
+  headerText = text;
+  headerRevision++;
+  copyHeadersButton.disabled = !text;
+  copyHeadersStatus.textContent = "";
+  responseHeadersText.textContent = text || "No response headers were exposed to this page.";
+}
+
+copyHeadersButton.addEventListener("click", async () => {
+  if (!headerText) return;
+  const revision = headerRevision;
+  copyHeadersStatus.textContent = "";
+  try {
+    await navigator.clipboard.writeText(headerText);
+    if (revision === headerRevision) copyHeadersStatus.textContent = "Headers copied.";
+  } catch {
+    if (revision === headerRevision) {
+      copyHeadersStatus.textContent = "Could not copy automatically. Select and copy the headers below.";
+    }
+  }
+});
+
 const urlForm = document.querySelector("#url-inspector");
 const urlStatus = document.querySelector("#url-status");
 let pending;
@@ -87,7 +114,7 @@ function resetResults() {
   responseDetails.textContent = "";
   responseHeaders.open = false;
   responseHeadersNote.textContent = "";
-  responseHeadersText.textContent = "";
+  showHeaderText("");
   findings.replaceChildren();
   results.hidden = true;
   status.textContent = "";
@@ -177,8 +204,7 @@ urlForm.addEventListener("submit", async event => {
     const headers = new Map(Array.from(response.headers, ([name, value]) => [name, [value]]));
     const limited = response.type === "cors";
     responseHeadersNote.textContent = "These are the final response headers available to this page. The browser can hide some headers.";
-    responseHeadersText.textContent = Array.from(response.headers, ([name, value]) => `${name}: ${value}`).join("\n")
-      || "No response headers were exposed to this page.";
+    showHeaderText(Array.from(response.headers, ([name, value]) => `${name}: ${value}`).join("\n"));
     renderChecks(inspect(headers), limited);
     responseDetails.textContent = "Final URL: " + response.url + "\nHTTP status: " + response.status;
     responseDetails.hidden = false;
@@ -204,7 +230,7 @@ form.addEventListener("submit", event => {
   try {
     const checks = inspect(parseHeaders(input.value));
     responseHeadersNote.textContent = "This shows the full pasted input. If it contains multiple responses, the findings apply to the final one.";
-    responseHeadersText.textContent = input.value;
+    showHeaderText(input.value);
     renderChecks(checks);
     status.textContent = "Header review complete. Findings apply to the pasted header block and do not establish whether a site is vulnerable.";
   } catch (error) {

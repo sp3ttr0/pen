@@ -8,7 +8,7 @@
   <title>Security Header Inspector · Pen</title>
   <link rel="stylesheet" href="../home.css?v=caption-clear-1">
   <link rel="stylesheet" href="inspector.css?v=4">
-  <script src="inspector.js?v=8" defer></script>
+  <script src="inspector.js?v=9" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -42,6 +42,10 @@
       <details id="response-headers">
         <summary>Response headers</summary>
         <p id="response-headers-note"></p>
+        <div class="controls">
+          <button type="button" id="copy-headers" disabled>Copy headers</button>
+        </div>
+        <p id="copy-headers-status" role="status"></p>
         <pre id="response-headers-text" class="header-value"></pre>
       </details>
       <div id="findings"></div>
