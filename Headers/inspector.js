@@ -69,6 +69,9 @@ const results = document.querySelector("#results");
 const findings = document.querySelector("#findings");
 const status = document.querySelector("#status");
 const responseDetails = document.querySelector("#response-details");
+const responseHeaders = document.querySelector("#response-headers");
+const responseHeadersNote = document.querySelector("#response-headers-note");
+const responseHeadersText = document.querySelector("#response-headers-text");
 const urlForm = document.querySelector("#url-inspector");
 const urlStatus = document.querySelector("#url-status");
 let pending;
@@ -82,6 +85,9 @@ function cancelUrlCheck() {
 function resetResults() {
   responseDetails.hidden = true;
   responseDetails.textContent = "";
+  responseHeaders.open = false;
+  responseHeadersNote.textContent = "";
+  responseHeadersText.textContent = "";
   findings.replaceChildren();
   results.hidden = true;
   status.textContent = "";
@@ -170,6 +176,9 @@ urlForm.addEventListener("submit", async event => {
     if (pending !== request) return;
     const headers = new Map(Array.from(response.headers, ([name, value]) => [name, [value]]));
     const limited = response.type === "cors";
+    responseHeadersNote.textContent = "These are the final response headers available to this page. The browser can hide some headers.";
+    responseHeadersText.textContent = Array.from(response.headers, ([name, value]) => `${name}: ${value}`).join("\n")
+      || "No response headers were exposed to this page.";
     renderChecks(inspect(headers), limited);
     responseDetails.textContent = "Final URL: " + response.url + "\nHTTP status: " + response.status;
     responseDetails.hidden = false;
@@ -194,6 +203,8 @@ form.addEventListener("submit", event => {
   resetResults();
   try {
     const checks = inspect(parseHeaders(input.value));
+    responseHeadersNote.textContent = "This shows the full pasted input. If it contains multiple responses, the findings apply to the final one.";
+    responseHeadersText.textContent = input.value;
     renderChecks(checks);
     status.textContent = "Header review complete. Findings apply to the pasted header block and do not establish whether a site is vulnerable.";
   } catch (error) {

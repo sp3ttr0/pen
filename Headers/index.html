@@ -8,7 +8,7 @@
   <title>Security Header Inspector · Pen</title>
   <link rel="stylesheet" href="../home.css?v=caption-clear-1">
   <link rel="stylesheet" href="inspector.css?v=4">
-  <script src="inspector.js?v=7" defer></script>
+  <script src="inspector.js?v=8" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -39,6 +39,11 @@
     <section id="results" aria-labelledby="results-title" hidden>
       <h2 id="results-title">Header review</h2>
       <p id="response-details" class="header-value" hidden></p>
+      <details id="response-headers">
+        <summary>Response headers</summary>
+        <p id="response-headers-note"></p>
+        <pre id="response-headers-text" class="header-value"></pre>
+      </details>
       <div id="findings"></div>
     </section>
     <p><a href="https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html">OWASP HTTP security header guidance ↗</a></p>
