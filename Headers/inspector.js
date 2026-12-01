@@ -272,6 +272,10 @@ document.querySelector("#example").addEventListener("click", () => {
     "X-Content-Type-Options: nosniff",
     "Referrer-Policy: strict-origin-when-cross-origin",
     "X-XSS-Protection: 1; mode=block",
+    // Synthetic values for comparing classifications in one review.
+    "X-Frame-Options: ALLOW-FROM https://example.com",
+    "X-Frame-Options: DENY",
+    "X-Frame-Options: SAMEORIGIN",
   ].join("\n");
   form.requestSubmit();
 });
