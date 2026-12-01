@@ -23,6 +23,9 @@ function inspect(headers) {
   const has = (name, value) => values(name).includes(value);
   const csp = values("Content-Security-Policy");
   const framing = csp.some(policy => /(?:^|[;,])\s*frame-ancestors\s+[^;,\s]/.test(policy));
+  const obsoleteFrameOption = value => /^allow-from(?:\s|$)/i.test(value);
+  const frameOptions = observed("X-Frame-Options");
+  const deprecatedFrameOptions = frameOptions.filter(obsoleteFrameOption);
   const checks = [
     ["Content-Security-Policy", csp.some(Boolean), "Limits where the browser can load resources from. Review the enforced directives for your application. A report-only policy does not enforce restrictions."],
     ["X-Frame-Options", has("X-Frame-Options", "deny") || has("X-Frame-Options", "sameorigin"), framing ? "An enforced CSP includes frame-ancestors. Review its allowed origins. X-Frame-Options is optional for browsers that enforce that directive." : "Prefer a CSP frame-ancestors directive. For legacy browser support, set X-Frame-Options: DENY if framing is unnecessary, or SAMEORIGIN if only same-origin framing is needed."],
@@ -32,13 +35,28 @@ function inspect(headers) {
     ["Cross-Origin-Opener-Policy", has("Cross-Origin-Opener-Policy", "same-origin"), "Consider same-origin for strict opener isolation. Check compatibility with sign-in and payment popups."],
   ];
   const findings = checks.map(([name, detected, guidance]) => {
-    const current = observed(name);
+    const current = name === "X-Frame-Options"
+      ? frameOptions.filter(value => !obsoleteFrameOption(value))
+      : observed(name);
     const optional = name === "X-Frame-Options" && framing;
     const state = current.length
       ? (detected ? "Setting detected" : "Present · Review recommended")
       : (optional ? "Missing · CSP alternative present" : "");
     return { name, current, state, guidance, needsReview: !detected && !optional };
   });
+
+  if (deprecatedFrameOptions.length) {
+    if (deprecatedFrameOptions.length === frameOptions.length) {
+      findings.splice(findings.findIndex(check => check.name === "X-Frame-Options"), 1);
+    }
+    findings.push({
+      name: "X-Frame-Options",
+      current: deprecatedFrameOptions,
+      guidance: "Replace ALLOW-FROM with an enforced CSP frame-ancestors directive that lists the origins allowed to embed the page.",
+      deprecated: true,
+      needsReview: true,
+    });
+  }
 
   const deprecated = [
     ["X-XSS-Protection", "Remove this legacy browser filter header and use an enforced Content Security Policy."],
